@@ -1081,6 +1081,13 @@ export const PERMISSIONS = {
         validatedBy: ["rello"],
         grantedTo: [],
     },
+    SUPPORT_AGENT: {
+        slug: "support:agent",
+        label: "Support KA agent API",
+        description: "Rello permission — the Support KA bridge and agent tooling: claim support work items, read a ticket's case, post persona replies, triage, propose fixes and record fix steps via /api/support/agent/*. Platform-scoped key (tenantId null), appSource rello → targetApp rello.",
+        validatedBy: [],
+        grantedTo: [],
+    },
     ANALYTICS_READ: {
         slug: "analytics:read",
         label: "Read analytics (admin role)",
