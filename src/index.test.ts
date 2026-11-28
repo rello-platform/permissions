@@ -532,3 +532,26 @@ test("HI-03: the dropped and near-miss spellings are not canonical", () => {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });
+
+// Support System U0 (spec SUPPORT SYSTEM _SPEC-FEATURE.md §D4): the Mac bridge and the Support KA call
+// Rello's /api/support/agent/* routes with a platform ApiKey whose only permission is support:agent.
+// support:read / support:write are admin-role permissions for the Platform Admin pages, so the agent API
+// has its own narrow slug. validatedBy is [] (README: generated, authors leave it empty).
+test("support:agent is canonical, its own slug beside the admin-role support pair, with nobody listed yet", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  assert.ok(ALL_PERMISSION_SLUGS.includes("support:agent" as never), "support:agent missing from ALL_PERMISSION_SLUGS");
+  assert.equal(isPermissionSlug("support:agent"), true);
+  assert.equal(SLUG_TO_KEY["support:agent" as never], "SUPPORT_AGENT");
+  assert.equal(defs.SUPPORT_AGENT.slug, "support:agent");
+  assert.equal(defs.SUPPORT_AGENT.label, "Support KA agent API");
+  assert.ok(defs.SUPPORT_AGENT.description.includes("/api/support/agent/*"), "the description names the routes it gates");
+  assert.deepEqual([...defs.SUPPORT_AGENT.validatedBy], []);
+  assert.deepEqual([...defs.SUPPORT_AGENT.grantedTo], []);
+  // The admin-role pair is unchanged.
+  for (const [key, slug] of [["SUPPORT_READ", "support:read"], ["SUPPORT_WRITE", "support:write"]] as const) {
+    assert.equal(defs[key].slug, slug);
+    assert.deepEqual([...defs[key].validatedBy], ["rello"]);
+    assert.deepEqual([...defs[key].grantedTo], []);
+  }
+});
