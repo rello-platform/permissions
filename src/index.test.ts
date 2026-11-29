@@ -555,3 +555,49 @@ test("support:agent is canonical, its own slug beside the admin-role support pai
     assert.deepEqual([...defs[key].grantedTo], []);
   }
 });
+
+// Rello Growth G0 (MAP-CAMPAIGNS-BY-API-KEY-261129, KA K1131, Kelly's go by text 2026-11-29 15:16:50Z):
+// our own agents create and launch Rallyroo's own (house) Growth campaigns with a house ApiKey. Two narrow
+// slugs split the work: write (build and read a campaign) and launch (send it, release it, stop it).
+// validatedBy is [] (README: generated, authors leave it empty); grantedTo is [] (no key carries them yet).
+test("growth-campaigns:write and growth-campaigns:launch are canonical, and the vocabulary grew by exactly 2", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_71_0_SLUG_COUNT = 194;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_71_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.71.0");
+  const expected = [
+    {
+      key: "GROWTH_CAMPAIGNS_WRITE",
+      slug: "growth-campaigns:write",
+      label: "Write house Growth campaigns",
+      description:
+        "Rello permission — create, fill, find an audience for, test-send and read a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; it cannot launch.",
+    },
+    {
+      key: "GROWTH_CAMPAIGNS_LAUNCH",
+      slug: "growth-campaigns:launch",
+      label: "Launch house Growth campaigns",
+      description:
+        "Rello permission — launch, release and stop a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; held apart from growth-campaigns:write so a key that builds cannot send.",
+    },
+  ] as const;
+  for (const e of expected) {
+    assert.ok(ALL_PERMISSION_SLUGS.includes(e.slug as never), `${e.slug} missing from ALL_PERMISSION_SLUGS`);
+    assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === e.slug).length, 1, `${e.slug} appears once`);
+    assert.equal(isPermissionSlug(e.slug), true);
+    assert.equal(SLUG_TO_KEY[e.slug as never], e.key);
+    const def = defs[e.key];
+    assert.ok(def, `${e.key} missing from PERMISSIONS`);
+    assert.equal(def.slug, e.slug);
+    assert.equal(def.label, e.label);
+    assert.ok(def.label.length < 60, `${e.slug}: a short label`);
+    assert.equal(def.description, e.description);
+    assert.ok(def.description.length <= 300, `${e.slug}: description within 300 chars`);
+    assert.deepEqual([...def.validatedBy], []);
+    assert.deepEqual([...def.grantedTo], []);
+  }
+  // The near-miss spellings are not slugs.
+  for (const near of ["growth-campaign:launch", "growth-campaign:write", "growth-campaigns:send", "growth-campaigns:read"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
