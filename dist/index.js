@@ -2025,6 +2025,22 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: ["harvest-home"],
     },
+    // Rello Growth G0 (KA K1131, Kelly's go 2026-11-29): our own agents build and launch Rallyroo's own
+    // (house) Growth campaigns with a house-tenant ApiKey. Two slugs so a key that builds cannot send.
+    GROWTH_CAMPAIGNS_WRITE: {
+        slug: "growth-campaigns:write",
+        label: "Write house Growth campaigns",
+        description: "Rello permission — create, fill, find an audience for, test-send and read a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; it cannot launch.",
+        validatedBy: [],
+        grantedTo: [],
+    },
+    GROWTH_CAMPAIGNS_LAUNCH: {
+        slug: "growth-campaigns:launch",
+        label: "Launch house Growth campaigns",
+        description: "Rello permission — launch, release and stop a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; held apart from growth-campaigns:write so a key that builds cannot send.",
+        validatedBy: [],
+        grantedTo: [],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time

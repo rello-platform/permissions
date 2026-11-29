@@ -1411,6 +1411,20 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["harvest-home"];
     };
+    readonly GROWTH_CAMPAIGNS_WRITE: {
+        readonly slug: "growth-campaigns:write";
+        readonly label: "Write house Growth campaigns";
+        readonly description: "Rello permission — create, fill, find an audience for, test-send and read a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; it cannot launch.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly [];
+    };
+    readonly GROWTH_CAMPAIGNS_LAUNCH: {
+        readonly slug: "growth-campaigns:launch";
+        readonly label: "Launch house Growth campaigns";
+        readonly description: "Rello permission — launch, release and stop a house Growth campaign (Rallyroo's own marketing) through /api/v1/growth/*. House-tenant key only; held apart from growth-campaigns:write so a key that builds cannot send.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly [];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
