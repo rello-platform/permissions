@@ -564,7 +564,8 @@ test("growth-campaigns:write and growth-campaigns:launch are canonical, and the 
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_71_0_SLUG_COUNT = 194;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_71_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.71.0");
+  // v0.72.0 grew the set by exactly 2; later versions add more, and each pins its own growth (v0.73.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_71_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by at least 2 versus v0.71.0");
   const expected = [
     {
       key: "GROWTH_CAMPAIGNS_WRITE",
@@ -598,6 +599,38 @@ test("growth-campaigns:write and growth-campaigns:launch are canonical, and the 
   }
   // The near-miss spellings are not slugs.
   for (const near of ["growth-campaign:launch", "growth-campaign:write", "growth-campaigns:send", "growth-campaigns:read"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// N-1 logo up door (Platform KA prompt 2665, KA 2654 ruling 2026-12-02): PathfinderPro and Home Scout save the
+// tenant's logo up to Rello TenantBranding through POST/DELETE /api/v1/tenant-branding/logo, and Rello cascades it
+// down to every app. The route accepts only this slug. validatedBy ["rello"] and grantedTo [PFP, HS] are the KA's
+// ruling (the README's "leave validatedBy empty" is overridden here, as in 99 other Rello-validated entries).
+test("tenant-branding:write is canonical, validated by rello, granted to PFP and Home Scout; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_72_0_SLUG_COUNT = 196;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_72_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.72.0");
+  const slug = "tenant-branding:write";
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+  assert.equal(isPermissionSlug(slug), true);
+  assert.equal(SLUG_TO_KEY[slug as never], "TENANT_BRANDING_WRITE");
+  const def = defs.TENANT_BRANDING_WRITE;
+  assert.ok(def, "TENANT_BRANDING_WRITE missing from PERMISSIONS");
+  assert.equal(def.slug, slug);
+  assert.equal(def.label, "Write tenant branding (logo) from an app");
+  assert.ok(def.label.length < 60, `${slug}: a short label`);
+  assert.equal(
+    def.description,
+    "An app saves the tenant's logo up to Rello TenantBranding (POST/DELETE /api/v1/tenant-branding/logo); Rello stores the bytes and cascades to every app.",
+  );
+  assert.ok(def.description.length <= 300, `${slug}: description within 300 chars`);
+  assert.deepEqual([...def.validatedBy], ["rello"]);
+  assert.deepEqual([...def.grantedTo].sort(), ["home-scout", "pathfinder-pro"]);
+  // It is not the co-marketing brand slug, and the near-miss spellings are not slugs.
+  assert.notEqual(PERMISSIONS.CO_MARKETING_BRANDING_WRITE.slug, slug);
+  for (const near of ["branding:write", "tenant-branding:read", "tenant_branding:write", "tenant-brand:write", "tenant-branding:logo:write"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

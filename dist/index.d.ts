@@ -1425,6 +1425,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly [];
     };
+    readonly TENANT_BRANDING_WRITE: {
+        readonly slug: "tenant-branding:write";
+        readonly label: "Write tenant branding (logo) from an app";
+        readonly description: "An app saves the tenant's logo up to Rello TenantBranding (POST/DELETE /api/v1/tenant-branding/logo); Rello stores the bytes and cascades to every app.";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["pathfinder-pro", "home-scout"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;

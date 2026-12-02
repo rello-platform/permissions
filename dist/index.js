@@ -2041,6 +2041,16 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: [],
     },
+    // N-1 logo up door (Platform KA prompt 2665, KA 2654 ruling 2026-12-02): an app saves the tenant's logo
+    // up to Rello TenantBranding, which cascades it back down to every app. Its own slug: co-marketing:branding:write
+    // is the co-marketing brand, and settings:write / tenants:write are Platform Admin roles.
+    TENANT_BRANDING_WRITE: {
+        slug: "tenant-branding:write",
+        label: "Write tenant branding (logo) from an app",
+        description: "An app saves the tenant's logo up to Rello TenantBranding (POST/DELETE /api/v1/tenant-branding/logo); Rello stores the bytes and cascades to every app.",
+        validatedBy: ["rello"],
+        grantedTo: ["pathfinder-pro", "home-scout"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time
