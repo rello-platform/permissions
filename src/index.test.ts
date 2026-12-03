@@ -611,7 +611,8 @@ test("tenant-branding:write is canonical, validated by rello, granted to PFP and
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_72_0_SLUG_COUNT = 196;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_72_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.72.0");
+  // v0.73.0 grew the set by exactly 1; later versions add more, and each pins its own growth (v0.74.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_72_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.72.0");
   const slug = "tenant-branding:write";
   assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
   assert.equal(isPermissionSlug(slug), true);
@@ -631,6 +632,36 @@ test("tenant-branding:write is canonical, validated by rello, granted to PFP and
   // It is not the co-marketing brand slug, and the near-miss spellings are not slugs.
   assert.notEqual(PERMISSIONS.CO_MARKETING_BRANDING_WRITE.slug, slug);
   for (const near of ["branding:write", "tenant-branding:read", "tenant_branding:write", "tenant-brand:write", "tenant-branding:logo:write"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// Rate Check by Text M-2 handle actions (Nurture KA prompt 1394, R-1107): PathfinderPro → Rello, one slug per action,
+// each validated by Rello (ApiKey, appSource pathfinder-pro, targetApp RELLO) and granted to PathfinderPro only.
+test("rate-check:reply, rate-check:release, rate-check:save-agent-name are canonical, validated by rello, granted to PFP only; the vocabulary grew by exactly 3", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_73_0_SLUG_COUNT = 197;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_73_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by exactly 3 versus v0.73.0");
+  const expected = [
+    { key: "RATE_CHECK_REPLY", slug: "rate-check:reply", route: "POST /api/v1/rate-checks/:workItemId/reply" },
+    { key: "RATE_CHECK_RELEASE", slug: "rate-check:release", route: "POST /api/v1/rate-checks/:workItemId/release" },
+    { key: "RATE_CHECK_SAVE_AGENT_NAME", slug: "rate-check:save-agent-name", route: "POST /api/v1/rate-checks/:workItemId/agent-name" },
+  ];
+  for (const e of expected) {
+    assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === e.slug).length, 1, `${e.slug} appears once`);
+    assert.equal(isPermissionSlug(e.slug), true, e.slug);
+    assert.equal(SLUG_TO_KEY[e.slug as never], e.key);
+    const def = defs[e.key];
+    assert.ok(def, `${e.key} missing from PERMISSIONS`);
+    assert.equal(def.slug, e.slug);
+    assert.ok(def.label.length < 60, `${e.slug}: a short label`);
+    assert.ok(def.description.includes(e.route), `${e.slug}: names its route`);
+    assert.match(def.description, /appSource pathfinder-pro, targetApp RELLO/);
+    assert.deepEqual([...def.validatedBy], ["rello"]);
+    assert.deepEqual([...def.grantedTo], ["pathfinder-pro"]);
+  }
+  for (const near of ["rate-check", "rate-check:", "rate-check:Reply", "rate-check:save_agent_name", "rate-checks:reply"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

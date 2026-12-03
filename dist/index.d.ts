@@ -1432,6 +1432,27 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["rello"];
         readonly grantedTo: readonly ["pathfinder-pro", "home-scout"];
     };
+    readonly RATE_CHECK_REPLY: {
+        readonly slug: "rate-check:reply";
+        readonly label: "Reply to a realtor rate check";
+        readonly description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/reply. Relays the loan officer's words to the realtor through the texted relay's own writer and send. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["pathfinder-pro"];
+    };
+    readonly RATE_CHECK_RELEASE: {
+        readonly slug: "rate-check:release";
+        readonly label: "Close a realtor rate check";
+        readonly description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/release. Closes the rate check through the texted RELEASE path. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["pathfinder-pro"];
+    };
+    readonly RATE_CHECK_SAVE_AGENT_NAME: {
+        readonly slug: "rate-check:save-agent-name";
+        readonly label: "Save a rate-check realtor's name";
+        readonly description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/agent-name. Saves the realtor's name as the loan officer's own RealtorProspect for the number that texted. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["pathfinder-pro"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
