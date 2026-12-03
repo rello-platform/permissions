@@ -2051,6 +2051,30 @@ export const PERMISSIONS = {
         validatedBy: ["rello"],
         grantedTo: ["pathfinder-pro", "home-scout"],
     },
+    // Rate Check by Text M-2 handle actions (Nurture KA prompt 1394, ruling R-1107, 2026-12-03): PathfinderPro → Rello,
+    // the officer acting on a realtor's rate check from the rate-check detail dialog. Each runs the same code as the
+    // officer's texted reply (relay, "R7 RELEASE"); one slug per action. Contract: RATE-CHECK-EVENTS-CONTRACT-261203.md §5a.
+    RATE_CHECK_REPLY: {
+        slug: "rate-check:reply",
+        label: "Reply to a realtor rate check",
+        description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/reply. Relays the loan officer's words to the realtor through the texted relay's own writer and send. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).",
+        validatedBy: ["rello"],
+        grantedTo: ["pathfinder-pro"],
+    },
+    RATE_CHECK_RELEASE: {
+        slug: "rate-check:release",
+        label: "Close a realtor rate check",
+        description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/release. Closes the rate check through the texted RELEASE path. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).",
+        validatedBy: ["rello"],
+        grantedTo: ["pathfinder-pro"],
+    },
+    RATE_CHECK_SAVE_AGENT_NAME: {
+        slug: "rate-check:save-agent-name",
+        label: "Save a rate-check realtor's name",
+        description: "PathfinderPro → Rello POST /api/v1/rate-checks/:workItemId/agent-name. Saves the realtor's name as the loan officer's own RealtorProspect for the number that texted. Validated by Rello through the ApiKey table (appSource pathfinder-pro, targetApp RELLO).",
+        validatedBy: ["rello"],
+        grantedTo: ["pathfinder-pro"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time
