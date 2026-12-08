@@ -1453,6 +1453,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["rello"];
         readonly grantedTo: readonly ["pathfinder-pro"];
     };
+    readonly SUPPORT_LAUNCH_WAITLIST_WRITE: {
+        readonly slug: "support:launch-waitlist-write";
+        readonly label: "Add a sign-up to an app's launch waitlist";
+        readonly description: "rello-sites → Rello POST /api/support/public/launch-notify. Saves a \"Coming soon\" sign-up (app key, name, email, optional phone, address and message) on that app's launch waitlist. Validated by Rello through the ApiKey table (appSource rello-sites, targetApp RELLO, tenant null).";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly [];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
