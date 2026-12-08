@@ -2186,6 +2186,17 @@ export const PERMISSIONS = {
     validatedBy: ["rello"],
     grantedTo: ["pathfinder-pro"],
   },
+  // Launch waitlist (Support KA prompt 300, Q1 ruling 2026-12-08): the "Coming soon" popup on the 10 Rallyroo sites.
+  // The rello-sites Worker forwards each submission server-side; Rello saves it on that app's waitlist (one row per
+  // app + email), sends one confirmation email and files a message for Support. grantedTo stays [] because rello-sites
+  // is not a PlatformSlug in @rello-platform/slugs (the same as PUBLIC_CHECKOUT_WRITE).
+  SUPPORT_LAUNCH_WAITLIST_WRITE: {
+    slug: "support:launch-waitlist-write",
+    label: "Add a sign-up to an app's launch waitlist",
+    description: "rello-sites → Rello POST /api/support/public/launch-notify. Saves a \"Coming soon\" sign-up (app key, name, email, optional phone, address and message) on that app's launch waitlist. Validated by Rello through the ApiKey table (appSource rello-sites, targetApp RELLO, tenant null).",
+    validatedBy: ["rello"],
+    grantedTo: [],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */

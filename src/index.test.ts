@@ -642,7 +642,8 @@ test("rate-check:reply, rate-check:release, rate-check:save-agent-name are canon
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_73_0_SLUG_COUNT = 197;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_73_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by exactly 3 versus v0.73.0");
+  // v0.74.0 grew the set by exactly 3; later versions add more, and each pins its own growth (v0.75.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_73_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by at least 3 versus v0.73.0");
   const expected = [
     { key: "RATE_CHECK_REPLY", slug: "rate-check:reply", route: "POST /api/v1/rate-checks/:workItemId/reply" },
     { key: "RATE_CHECK_RELEASE", slug: "rate-check:release", route: "POST /api/v1/rate-checks/:workItemId/release" },
@@ -662,6 +663,31 @@ test("rate-check:reply, rate-check:release, rate-check:save-agent-name are canon
     assert.deepEqual([...def.grantedTo], ["pathfinder-pro"]);
   }
   for (const near of ["rate-check", "rate-check:", "rate-check:Reply", "rate-check:save_agent_name", "rate-checks:reply"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// Launch waitlist (Support KA prompt 300, Q1 ruling 2026-12-08): rello-sites → Rello, the "Coming soon" popup on the
+// 10 Rallyroo sites. One slug, validated by Rello (ApiKey, appSource rello-sites, targetApp RELLO, tenant null).
+test("support:launch-waitlist-write is canonical, validated by rello, names its route and pair; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_74_0_SLUG_COUNT = 200;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_74_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.74.0");
+  const slug = "support:launch-waitlist-write";
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+  assert.equal(isPermissionSlug(slug), true);
+  assert.equal(SLUG_TO_KEY[slug as never], "SUPPORT_LAUNCH_WAITLIST_WRITE");
+  const def = defs.SUPPORT_LAUNCH_WAITLIST_WRITE;
+  assert.ok(def, "SUPPORT_LAUNCH_WAITLIST_WRITE missing from PERMISSIONS");
+  assert.equal(def.slug, slug);
+  assert.ok(def.label.length < 60, "a short label");
+  assert.ok(def.description.includes("POST /api/support/public/launch-notify"), "names its route");
+  assert.match(def.description, /appSource rello-sites, targetApp RELLO/);
+  assert.deepEqual([...def.validatedBy], ["rello"]);
+  // rello-sites is not a PlatformSlug in @rello-platform/slugs, so grantedTo stays [] (as PUBLIC_CHECKOUT_WRITE).
+  assert.deepEqual([...def.grantedTo], []);
+  for (const near of ["support:launch-waitlist", "support:launch_waitlist_write", "support:Launch-Waitlist-Write", "support:launch-waitlist-write ", "launch-waitlist:write"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });
