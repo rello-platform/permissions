@@ -714,7 +714,8 @@ test("Farms F-P2: farm-areas:read, farm:intake, mortgage-data:quote are canonica
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_75_0_SLUG_COUNT = 201;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_75_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by exactly 3 versus v0.75.0");
+  // v0.76.0 grew the set by exactly 3; later versions add more, and each pins its own growth (v0.77.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_75_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by at least 3 versus v0.75.0");
   for (const [slug, key, routes] of FARMS_F_P2) {
     assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
     assert.equal(isPermissionSlug(slug), true, slug);
@@ -746,4 +747,38 @@ test("Farms F-P2: the near-miss spellings are not canonical, and the neighbours 
   }
   assert.equal(PERMISSIONS.MORTGAGE_DATA_LOOKUP.slug, "mortgage-data:lookup");
   assert.equal(PERMISSIONS.INTAKE_WRITE.slug, "intake:write");
+});
+
+// Farms FA-3b (Platform KA prompt 3346; FARMS-SPEC-261211 §4.1, §6 F-03): Rello is the one caller of Property Engine's
+// POST /api/address-suppression, which puts a written takedown request on the platform takedown list. That receiver
+// (PE F-03) is not merged yet, so validatedBy stays empty (generated from receiver code, as HI-03).
+test("Farms FA-3b: address-suppression:write is canonical, names its route, granted to rello; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_76_0_SLUG_COUNT = 204;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_76_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.76.0");
+  const slug = "address-suppression:write";
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+  assert.equal(isPermissionSlug(slug), true, slug);
+  assert.equal(SLUG_TO_KEY[slug as never], "ADDRESS_SUPPRESSION_WRITE", `SLUG_TO_KEY[${slug}]`);
+  const def = defs.ADDRESS_SUPPRESSION_WRITE;
+  assert.ok(def, "ADDRESS_SUPPRESSION_WRITE missing from PERMISSIONS");
+  assert.equal(def.slug, slug);
+  assert.ok(def.label.length > 0 && def.label.length < 60, `${slug}: a short label`);
+  assert.ok(def.description.includes("POST /api/address-suppression"), `${slug}: names POST /api/address-suppression`);
+  assert.deepEqual([...def.validatedBy], [], `${slug}: validatedBy is generated, authors leave it empty`);
+  assert.deepEqual([...def.grantedTo], ["rello"], `${slug}: granted to rello, its one caller`);
+});
+
+test("Farms FA-3b: the near-miss spellings are not canonical", () => {
+  for (const near of [
+    "address-suppressions:write",
+    "address_suppression:write",
+    "address-suppression:Write",
+    "address-suppression:read",
+    "address-suppression:write ",
+    "suppression:write",
+  ]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
 });

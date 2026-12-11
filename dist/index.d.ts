@@ -1481,6 +1481,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["rello"];
     };
+    readonly ADDRESS_SUPPRESSION_WRITE: {
+        readonly slug: "address-suppression:write";
+        readonly label: "Add an address to the takedown list";
+        readonly description: "Rello sends a homeowner's written takedown request to Property Engine POST /api/address-suppression, which puts the address on the platform takedown list (once per address) and leaves it out of every farm list from that moment.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["rello"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
