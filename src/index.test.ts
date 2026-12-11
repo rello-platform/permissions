@@ -756,7 +756,8 @@ test("Farms FA-3b: address-suppression:write is canonical, names its route, gran
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_76_0_SLUG_COUNT = 204;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_76_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.76.0");
+  // v0.77.0 grew the set by exactly 1; later versions add more, and each pins its own growth (v0.78.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_76_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.76.0");
   const slug = "address-suppression:write";
   assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
   assert.equal(isPermissionSlug(slug), true, slug);
@@ -781,4 +782,47 @@ test("Farms FA-3b: the near-miss spellings are not canonical", () => {
   ]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
+});
+
+// Farms F-12 (Platform KA prompt 3387; FARMS-SPEC-261211 KA 645 rulings on F-12; FARM-PAGE-CONTRACT-261211.md): Home Scout's
+// existing platform key (the home-scout → rello pair) reads a farm homeowner page and saves it through Rello's F-12R routes.
+// Those receivers are not built yet, so validatedBy stays empty (generated from receiver code, as HI-03).
+const FARMS_F12: readonly (readonly [slug: string, key: string, route: string])[] = [
+  ["homeowner:farm-page-read", "HOMEOWNER_FARM_PAGE_READ", "GET /api/homeowner/farm-pages/{token}"],
+  ["homeowner:farm-page-save", "HOMEOWNER_FARM_PAGE_SAVE", "POST /api/homeowner/farm-pages/{token}/save"],
+];
+
+test("Farms F-12: homeowner:farm-page-read and homeowner:farm-page-save are canonical, name their routes, granted to home-scout; the vocabulary grew by exactly 2", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_77_0_SLUG_COUNT = 205;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_77_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.77.0");
+  for (const [slug, key, route] of FARMS_F12) {
+    assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+    assert.equal(isPermissionSlug(slug), true, slug);
+    assert.equal(SLUG_TO_KEY[slug as never], key, `SLUG_TO_KEY[${slug}]`);
+    const def = defs[key];
+    assert.ok(def, `${key} missing from PERMISSIONS`);
+    assert.equal(def.slug, slug);
+    assert.ok(def.label.length > 0 && def.label.length < 60, `${slug}: a short label`);
+    assert.ok(def.description.includes(route), `${slug}: names ${route}`);
+    assert.deepEqual([...def.validatedBy], [], `${slug}: validatedBy is generated, authors leave it empty`);
+    assert.deepEqual([...def.grantedTo], ["home-scout"], `${slug}: granted to home-scout, its one caller`);
+  }
+});
+
+test("Farms F-12: the near-miss spellings are not canonical, and the neighbour is unchanged", () => {
+  for (const near of [
+    "homeowner:farm-pages-read",
+    "homeowner:farm-page:read",
+    "homeowner:farmpage-read",
+    "homeowner:farm_page_read",
+    "homeowner:farm-page-write",
+    "homeowner:farm-page-saves",
+    "homeowner:farm-page-save ",
+    "farm-page:read",
+  ]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+  assert.equal(PERMISSIONS.HOMEOWNER_FIGURES_READ.slug, "homeowner:figures-read");
 });
