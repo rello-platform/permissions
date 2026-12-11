@@ -2230,6 +2230,23 @@ export const PERMISSIONS = {
     validatedBy: [],
     grantedTo: ["rello"],
   },
+  // Farms F-12 (Platform KA prompt 3387; FARMS-SPEC-261211 KA 645 rulings on F-12; FARM-PAGE-CONTRACT-261211.md). Home Scout's
+  // existing platform key (the home-scout → rello pair) is the one caller; the receivers are Rello's F-12R routes, not built
+  // yet, so validatedBy stays empty (generated, as HI-03).
+  HOMEOWNER_FARM_PAGE_READ: {
+    slug: "homeowner:farm-page-read",
+    label: "Read a farm homeowner page",
+    description: "Home Scout reads the public facts of a farm homeowner page (address, dated value, tax, the local pros, and the saved block only for the lead that saved it) through Rello GET /api/homeowner/farm-pages/{token}, for a token in the key's own tenant.",
+    validatedBy: [],
+    grantedTo: ["home-scout"],
+  },
+  HOMEOWNER_FARM_PAGE_SAVE: {
+    slug: "homeowner:farm-page-save",
+    label: "Save a farm homeowner page",
+    description: "Home Scout records a homeowner's save of a farm page (finds or creates the lead for the confirmed email) or their monthly home update choice through Rello POST /api/homeowner/farm-pages/{token}/save, for a token in the key's own tenant; idempotent on the request's key.",
+    validatedBy: [],
+    grantedTo: ["home-scout"],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */

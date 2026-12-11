@@ -1488,6 +1488,20 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["rello"];
     };
+    readonly HOMEOWNER_FARM_PAGE_READ: {
+        readonly slug: "homeowner:farm-page-read";
+        readonly label: "Read a farm homeowner page";
+        readonly description: "Home Scout reads the public facts of a farm homeowner page (address, dated value, tax, the local pros, and the saved block only for the lead that saved it) through Rello GET /api/homeowner/farm-pages/{token}, for a token in the key's own tenant.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
+    readonly HOMEOWNER_FARM_PAGE_SAVE: {
+        readonly slug: "homeowner:farm-page-save";
+        readonly label: "Save a farm homeowner page";
+        readonly description: "Home Scout records a homeowner's save of a farm page (finds or creates the lead for the confirmed email) or their monthly home update choice through Rello POST /api/homeowner/farm-pages/{token}/save, for a token in the key's own tenant; idempotent on the request's key.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
