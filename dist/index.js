@@ -2110,6 +2110,15 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: ["rello"],
     },
+    // Farms FA-3b (Platform KA prompt 3346; FARMS-SPEC-261211 §4.1, §6 F-03). Rello is the one caller; the receiver is
+    // Property Engine's F-03 route, not merged yet, so validatedBy stays empty (generated, as HI-03).
+    ADDRESS_SUPPRESSION_WRITE: {
+        slug: "address-suppression:write",
+        label: "Add an address to the takedown list",
+        description: "Rello sends a homeowner's written takedown request to Property Engine POST /api/address-suppression, which puts the address on the platform takedown list (once per address) and leaves it out of every farm list from that moment.",
+        validatedBy: [],
+        grantedTo: ["rello"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time
