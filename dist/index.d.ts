@@ -1460,6 +1460,27 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["rello"];
         readonly grantedTo: readonly [];
     };
+    readonly FARM_AREAS_READ: {
+        readonly slug: "farm-areas:read";
+        readonly label: "Read farm areas";
+        readonly description: "Rello reads farm areas from Property Engine through GET /api/farm-areas/search, GET /api/farm-areas/streets, POST /api/farm-areas/summary and POST /api/farm-areas/homes, read-only, with owner names and mailing addresses left out wherever the source-use rule or a suppression says so.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["rello"];
+    };
+    readonly FARM_INTAKE: {
+        readonly slug: "farm:intake";
+        readonly label: "Send a farm's homes to intake";
+        readonly description: "Rello sends a paid farm's homes to Harvest Home POST /api/intake/farm-batch for the key's own tenant, and Harvest Home runs its intake (and at level 2 the skip trace, every phone kept and marked for DNC) and pushes each home to Rello as a lead.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["rello"];
+    };
+    readonly MORTGAGE_DATA_QUOTE: {
+        readonly slug: "mortgage-data:quote";
+        readonly label: "Quote mortgage-data lookups";
+        readonly description: "Rello asks Property Engine what loan data would cost for a set of homes through POST /api/mortgage-data/quote, which answers per home (own records, found in the window, needs a lookup with its vendor cost, not available, or unknown) and makes no lookup and spends nothing.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["rello"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;

@@ -2197,6 +2197,30 @@ export const PERMISSIONS = {
     validatedBy: ["rello"],
     grantedTo: [],
   },
+  // Farms F-P2 (Platform KA prompt 3342; FARMS-SPEC-261211 §4.2, §6 F-P2). Rello is the one caller of each; the
+  // receivers are Farms units not yet built (F-04, F-08, F-02), so no receiver gates on these yet and validatedBy
+  // stays empty (generated, as HI-03). Rello's bump PR regenerates its ApiKey vocabulary CHECK from this list.
+  FARM_AREAS_READ: {
+    slug: "farm-areas:read",
+    label: "Read farm areas",
+    description: "Rello reads farm areas from Property Engine through GET /api/farm-areas/search, GET /api/farm-areas/streets, POST /api/farm-areas/summary and POST /api/farm-areas/homes, read-only, with owner names and mailing addresses left out wherever the source-use rule or a suppression says so.",
+    validatedBy: [],
+    grantedTo: ["rello"],
+  },
+  FARM_INTAKE: {
+    slug: "farm:intake",
+    label: "Send a farm's homes to intake",
+    description: "Rello sends a paid farm's homes to Harvest Home POST /api/intake/farm-batch for the key's own tenant, and Harvest Home runs its intake (and at level 2 the skip trace, every phone kept and marked for DNC) and pushes each home to Rello as a lead.",
+    validatedBy: [],
+    grantedTo: ["rello"],
+  },
+  MORTGAGE_DATA_QUOTE: {
+    slug: "mortgage-data:quote",
+    label: "Quote mortgage-data lookups",
+    description: "Rello asks Property Engine what loan data would cost for a set of homes through POST /api/mortgage-data/quote, which answers per home (own records, found in the window, needs a lookup with its vendor cost, not available, or unknown) and makes no lookup and spends nothing.",
+    validatedBy: [],
+    grantedTo: ["rello"],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */

@@ -673,7 +673,8 @@ test("support:launch-waitlist-write is canonical, validated by rello, names its 
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_74_0_SLUG_COUNT = 200;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_74_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.74.0");
+  // v0.75.0 grew the set by exactly 1; later versions add more, and each pins its own growth (v0.76.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_74_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.74.0");
   const slug = "support:launch-waitlist-write";
   assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
   assert.equal(isPermissionSlug(slug), true);
@@ -690,4 +691,59 @@ test("support:launch-waitlist-write is canonical, validated by rello, names its 
   for (const near of ["support:launch-waitlist", "support:launch_waitlist_write", "support:Launch-Waitlist-Write", "support:launch-waitlist-write ", "launch-waitlist:write"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
+});
+
+// Farms F-P2 (Platform KA prompt 3342; FARMS-SPEC-261211 §4.2, §6 F-P2): Rello is the one caller of three new receivers.
+// farm-areas:read  → Property Engine's four farm-area routes (F-04)
+// farm:intake      → Harvest Home POST /api/intake/farm-batch (F-08)
+// mortgage-data:quote → Property Engine POST /api/mortgage-data/quote (F-02)
+// validatedBy is generated from receiver code (none gates on these yet), so authors leave it empty (HI-03); grantedTo
+// names the one caller the spec gives each, Rello.
+const FARMS_F_P2: ReadonlyArray<readonly [slug: string, key: string, routes: readonly string[]]> = [
+  ["farm-areas:read", "FARM_AREAS_READ", [
+    "GET /api/farm-areas/search",
+    "GET /api/farm-areas/streets",
+    "POST /api/farm-areas/summary",
+    "POST /api/farm-areas/homes",
+  ]],
+  ["farm:intake", "FARM_INTAKE", ["POST /api/intake/farm-batch"]],
+  ["mortgage-data:quote", "MORTGAGE_DATA_QUOTE", ["POST /api/mortgage-data/quote"]],
+];
+
+test("Farms F-P2: farm-areas:read, farm:intake, mortgage-data:quote are canonical, name their routes, granted to rello; the vocabulary grew by exactly 3", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_75_0_SLUG_COUNT = 201;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_75_0_SLUG_COUNT + 3, "ALL_PERMISSION_SLUGS grew by exactly 3 versus v0.75.0");
+  for (const [slug, key, routes] of FARMS_F_P2) {
+    assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+    assert.equal(isPermissionSlug(slug), true, slug);
+    assert.equal(SLUG_TO_KEY[slug as never], key, `SLUG_TO_KEY[${slug}]`);
+    const def = defs[key];
+    assert.ok(def, `${key} missing from PERMISSIONS`);
+    assert.equal(def.slug, slug);
+    assert.ok(def.label.length > 0 && def.label.length < 60, `${slug}: a short label`);
+    for (const r of routes) assert.ok(def.description.includes(r), `${slug}: names ${r}`);
+    assert.deepEqual([...def.validatedBy], [], `${slug}: validatedBy is generated, authors leave it empty`);
+    assert.deepEqual([...def.grantedTo], ["rello"], `${slug}: granted to rello, its one caller`);
+  }
+});
+
+test("Farms F-P2: the near-miss spellings are not canonical, and the neighbours are unchanged", () => {
+  for (const near of [
+    "farm-area:read",
+    "farm_areas:read",
+    "farm-areas:Read",
+    "farms:read",
+    "farm:intake ",
+    "farms:intake",
+    "farm-intake:write",
+    "mortgage-data:quotes",
+    "mortgage_data:quote",
+    "mortgage-data:Quote",
+  ]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+  assert.equal(PERMISSIONS.MORTGAGE_DATA_LOOKUP.slug, "mortgage-data:lookup");
+  assert.equal(PERMISSIONS.INTAKE_WRITE.slug, "intake:write");
 });
