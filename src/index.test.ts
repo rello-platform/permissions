@@ -796,7 +796,8 @@ test("Farms F-12: homeowner:farm-page-read and homeowner:farm-page-save are cano
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_77_0_SLUG_COUNT = 205;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_77_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.77.0");
+  // v0.78.0 grew the set by exactly 2; later versions add more, and each pins its own growth (v0.79.0 below).
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_77_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by at least 2 versus v0.77.0");
   for (const [slug, key, route] of FARMS_F12) {
     assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
     assert.equal(isPermissionSlug(slug), true, slug);
@@ -825,4 +826,58 @@ test("Farms F-12: the near-miss spellings are not canonical, and the neighbour i
     assert.equal(isPermissionSlug(near), false, near);
   }
   assert.equal(PERMISSIONS.HOMEOWNER_FIGURES_READ.slug, "homeowner:figures-read");
+});
+
+// Home Insight RE-P3 (Platform KA prompt 4297; RE-AGENTS-SPEC-261213 RE-P3; Home Insight RE-35, Rello #3196): Home Scout's
+// existing platform key (the home-scout → rello pair) reads a homeowner's mail invitation and saves it, or records their
+// mail opt-out, through Rello's RE-35 routes. Those receivers are not on Rello main yet (#3196 open), so validatedBy stays
+// empty (generated from receiver code, as HI-03).
+const RE_P3: readonly (readonly [slug: string, key: string, routes: readonly string[]])[] = [
+  ["home-insight:invitation-read", "HOME_INSIGHT_INVITATION_READ", ["GET /api/home-insight/invitations/{token}"]],
+  [
+    "home-insight:invitation-save",
+    "HOME_INSIGHT_INVITATION_SAVE",
+    ["POST /api/home-insight/invitations/{token}/save", "POST /api/home-insight/invitations/{token}/mail-opt-out"],
+  ],
+];
+
+test("Home Insight RE-P3: home-insight:invitation-read and home-insight:invitation-save are canonical, name their routes, granted to home-scout; the vocabulary grew by exactly 2", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_78_0_SLUG_COUNT = 207;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_78_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.78.0");
+  for (const [slug, key, routes] of RE_P3) {
+    assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
+    assert.equal(isPermissionSlug(slug), true, slug);
+    assert.equal(SLUG_TO_KEY[slug as never], key, `SLUG_TO_KEY[${slug}]`);
+    const def = defs[key];
+    assert.ok(def, `${key} missing from PERMISSIONS`);
+    assert.equal(def.slug, slug);
+    assert.ok(def.label.length > 0 && def.label.length < 60, `${slug}: a short label`);
+    for (const route of routes) assert.ok(def.description.includes(route), `${slug}: names ${route}`);
+    assert.deepEqual([...def.validatedBy], [], `${slug}: validatedBy is generated, authors leave it empty`);
+    assert.deepEqual([...def.grantedTo], ["home-scout"], `${slug}: granted to home-scout, its one caller`);
+  }
+});
+
+test("Home Insight RE-P3: the near-miss spellings are not canonical, and the neighbours are unchanged", () => {
+  for (const near of [
+    "home-insight:invitations-read",
+    "home-insight:invitations-save",
+    "home-insight:invitation:read",
+    "home-insight:invitation_read",
+    "home-insight:invitationread",
+    "home-insight:invitation-write",
+    "home-insight:invitation-saves",
+    "home-insight:invitation-save ",
+    "home-insights:invitation-read",
+    "invitation:read",
+    "invitation-read",
+  ]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+  assert.equal(PERMISSIONS.HOMEOWNER_FARM_PAGE_READ.slug, "homeowner:farm-page-read");
+  assert.equal(PERMISSIONS.HOMEOWNER_FARM_PAGE_SAVE.slug, "homeowner:farm-page-save");
+  assert.deepEqual([...PERMISSIONS.HOMEOWNER_FARM_PAGE_SAVE.grantedTo], ["home-scout"]);
+  assert.equal(PERMISSIONS.HOME_INSIGHT_SETUP_FACTS_WRITE.slug, "home-insight:setup-facts-write");
 });
