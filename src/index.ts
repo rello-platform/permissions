@@ -2247,6 +2247,23 @@ export const PERMISSIONS = {
     validatedBy: [],
     grantedTo: ["home-scout"],
   },
+  // Home Insight RE-P3 (Platform KA prompt 4297; RE-AGENTS-SPEC-261213 RE-P3; Home Insight RE-35, Rello #3196). Home Scout's
+  // existing platform key (the home-scout → rello pair) is the one caller; the receivers are Rello's RE-35 routes, not on
+  // Rello main yet, so validatedBy stays empty (generated, as HI-03).
+  HOME_INSIGHT_INVITATION_READ: {
+    slug: "home-insight:invitation-read",
+    label: "Read a homeowner mail invitation",
+    description: "Home Scout reads the household invitation behind a mailed card's QR (the campaign, the piece, the address, and the farm page when the piece has one) through Rello GET /api/home-insight/invitations/{token}, for a token in the key's own tenant.",
+    validatedBy: [],
+    grantedTo: ["home-scout"],
+  },
+  HOME_INSIGHT_INVITATION_SAVE: {
+    slug: "home-insight:invitation-save",
+    label: "Save a homeowner mail invitation",
+    description: "Home Scout records a homeowner's confirmed save of a mail invitation (links or creates the household's lead; idempotent on the request's key) through Rello POST /api/home-insight/invitations/{token}/save, or their request to stop mail through Rello POST /api/home-insight/invitations/{token}/mail-opt-out, for a token in the key's own tenant.",
+    validatedBy: [],
+    grantedTo: ["home-scout"],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */

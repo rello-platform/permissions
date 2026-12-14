@@ -1502,6 +1502,20 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["home-scout"];
     };
+    readonly HOME_INSIGHT_INVITATION_READ: {
+        readonly slug: "home-insight:invitation-read";
+        readonly label: "Read a homeowner mail invitation";
+        readonly description: "Home Scout reads the household invitation behind a mailed card's QR (the campaign, the piece, the address, and the farm page when the piece has one) through Rello GET /api/home-insight/invitations/{token}, for a token in the key's own tenant.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
+    readonly HOME_INSIGHT_INVITATION_SAVE: {
+        readonly slug: "home-insight:invitation-save";
+        readonly label: "Save a homeowner mail invitation";
+        readonly description: "Home Scout records a homeowner's confirmed save of a mail invitation (links or creates the household's lead; idempotent on the request's key) through Rello POST /api/home-insight/invitations/{token}/save, or their request to stop mail through Rello POST /api/home-insight/invitations/{token}/mail-opt-out, for a token in the key's own tenant.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
