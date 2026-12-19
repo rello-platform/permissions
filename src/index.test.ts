@@ -894,7 +894,7 @@ test("SL-0: listings:write is canonical, validated by property-engine, granted t
   assert.ok(def, "LISTINGS_WRITE missing from PERMISSIONS");
   assert.equal(def.slug, "listings:write");
   assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
-  for (const route of ["POST /api/listings", "PATCH /api/listings/{id}", "POST /api/listings/{id}/photos"]) {
+  for (const route of ["POST /api/listings", "PATCH /api/listings/{id}", "DELETE /api/listings/{id}/owner", "POST /api/listings/{id}/photos", "PATCH /api/listings/{id}/photos/{photoId}"]) {
     assert.ok(def.description.includes(route), `names ${route}`);
   }
   assert.deepEqual([...def.validatedBy], ["property-engine"]);

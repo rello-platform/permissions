@@ -2159,7 +2159,7 @@ export const PERMISSIONS = {
     LISTINGS_WRITE: {
         slug: "listings:write",
         label: "Write shared listings",
-        description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), an owner leaving a listing (DELETE /api/listings/{id}/owners/{ownerId}) and photo upload (POST /api/listings/{id}/photos), for a listing owned in the key's tenant. Reads stay on listings:read.",
+        description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), the caller agent taking a listing off their own list (DELETE /api/listings/{id}/owner), and photo upload and photo order, label and primary (POST /api/listings/{id}/photos, PATCH /api/listings/{id}/photos/{photoId}), for a listing owned in the key's tenant. Reads stay on listings:read.",
         validatedBy: ["property-engine"],
         grantedTo: ["rello"],
     },

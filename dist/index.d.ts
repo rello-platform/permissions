@@ -1519,7 +1519,7 @@ export declare const PERMISSIONS: {
     readonly LISTINGS_WRITE: {
         readonly slug: "listings:write";
         readonly label: "Write shared listings";
-        readonly description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), an owner leaving a listing (DELETE /api/listings/{id}/owners/{ownerId}) and photo upload (POST /api/listings/{id}/photos), for a listing owned in the key's tenant. Reads stay on listings:read.";
+        readonly description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), the caller agent taking a listing off their own list (DELETE /api/listings/{id}/owner), and photo upload and photo order, label and primary (POST /api/listings/{id}/photos, PATCH /api/listings/{id}/photos/{photoId}), for a listing owned in the key's tenant. Reads stay on listings:read.";
         readonly validatedBy: readonly ["property-engine"];
         readonly grantedTo: readonly ["rello"];
     };
