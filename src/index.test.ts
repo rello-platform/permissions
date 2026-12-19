@@ -845,7 +845,7 @@ test("Home Insight RE-P3: home-insight:invitation-read and home-insight:invitati
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_78_0_SLUG_COUNT = 207;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_78_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by exactly 2 versus v0.78.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_78_0_SLUG_COUNT + 2, "ALL_PERMISSION_SLUGS grew by at least 2 versus v0.78.0");
   for (const [slug, key, routes] of RE_P3) {
     assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === slug).length, 1, `${slug} appears once`);
     assert.equal(isPermissionSlug(slug), true, slug);
@@ -880,4 +880,33 @@ test("Home Insight RE-P3: the near-miss spellings are not canonical, and the nei
   assert.equal(PERMISSIONS.HOMEOWNER_FARM_PAGE_SAVE.slug, "homeowner:farm-page-save");
   assert.deepEqual([...PERMISSIONS.HOMEOWNER_FARM_PAGE_SAVE.grantedTo], ["home-scout"]);
   assert.equal(PERMISSIONS.HOME_INSIGHT_SETUP_FACTS_WRITE.slug, "home-insight:setup-facts-write");
+});
+
+// Shared listing import SL-0 (Platform KA prompt 5266; _SPEC-SHARED-LISTING-IMPORT-261219.md §3, §7 SL-0): Rello writes a
+// shared listing in Property Engine (import, hand entry, owner removal, photo upload) through PE's /api/listings routes.
+// Reads stay on listings:read; this is the write side, its own slug so a read key is never widened to writes.
+test("SL-0: listings:write is canonical, validated by property-engine, granted to rello; listings:read is unchanged; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_79_0_SLUG_COUNT = 209;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_79_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.79.0");
+  const def = defs.LISTINGS_WRITE;
+  assert.ok(def, "LISTINGS_WRITE missing from PERMISSIONS");
+  assert.equal(def.slug, "listings:write");
+  assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
+  for (const route of ["POST /api/listings", "PATCH /api/listings/{id}", "DELETE /api/listings/{id}/owner", "POST /api/listings/{id}/photos", "PATCH /api/listings/{id}/photos/{photoId}"]) {
+    assert.ok(def.description.includes(route), `names ${route}`);
+  }
+  assert.deepEqual([...def.validatedBy], ["property-engine"]);
+  assert.deepEqual([...def.grantedTo], ["rello"]);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "listings:write").length, 1, "appears once");
+  assert.equal(isPermissionSlug("listings:write"), true);
+  assert.equal(SLUG_TO_KEY["listings:write" as never], "LISTINGS_WRITE");
+  // The read slug is not widened or moved.
+  assert.equal(defs.LISTINGS_READ.slug, "listings:read");
+  assert.deepEqual([...defs.LISTINGS_READ.validatedBy], ["property-engine"]);
+  assert.deepEqual([...defs.LISTINGS_READ.grantedTo], []);
+  for (const near of ["listing:write", "listings:writes", "listings-write", "listings_write", "listings:write ", "listings:edit", "listing:read"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
 });
