@@ -2153,6 +2153,16 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: ["home-scout"],
     },
+    // Shared listing import SL-0 (Platform KA prompt 5266; _SPEC-SHARED-LISTING-IMPORT-261219.md §3, §7 SL-0). The write side
+    // of PE's shared listings; reads stay on listings:read (Q7.7: never widen a read key to writes). Validated by Property
+    // Engine's SL-1 routes, as the KA's SL-0 row names it; Rello's outbound PE key is the one caller.
+    LISTINGS_WRITE: {
+        slug: "listings:write",
+        label: "Write shared listings",
+        description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), an owner leaving a listing (DELETE /api/listings/{id}/owners/{ownerId}) and photo upload (POST /api/listings/{id}/photos), for a listing owned in the key's tenant. Reads stay on listings:read.",
+        validatedBy: ["property-engine"],
+        grantedTo: ["rello"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time

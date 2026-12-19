@@ -1516,6 +1516,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["home-scout"];
     };
+    readonly LISTINGS_WRITE: {
+        readonly slug: "listings:write";
+        readonly label: "Write shared listings";
+        readonly description: "Property Engine receiver for the tenant's own shared listings: hand entry (POST /api/listings), edits with the row version (PATCH /api/listings/{id}), an owner leaving a listing (DELETE /api/listings/{id}/owners/{ownerId}) and photo upload (POST /api/listings/{id}/photos), for a listing owned in the key's tenant. Reads stay on listings:read.";
+        readonly validatedBy: readonly ["property-engine"];
+        readonly grantedTo: readonly ["rello"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
