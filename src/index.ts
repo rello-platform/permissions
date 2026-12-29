@@ -2274,6 +2274,16 @@ export const PERMISSIONS = {
     validatedBy: ["property-engine"],
     grantedTo: ["rello"],
   },
+  // The gift after closing, PR 1 (Platform KA prompt 6904). Rello owns the switch, the amounts, who saw them and the steps;
+  // the two apps send steps and show it. One slug for both routes: who may SAVE the company's gift is the acting user's role
+  // (the company's owner or its loan officers), checked in Rello, never by the key.
+  GIFT_USE: {
+    slug: "gift:use",
+    label: "Gift after closing",
+    description: "The Home Stretch and HomeReady send a person's counted steps and ask where the gift stands (Rello POST /api/v1/gift/standing), and read or save their company's gift (Rello GET /api/v1/gift/program, PUT /api/v1/gift/program), for a lead of the company the key may act for. Saving also needs an acting user who is the company's owner or one of its loan officers.",
+    validatedBy: ["rello"],
+    grantedTo: ["home-stretch", "home-ready"],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */

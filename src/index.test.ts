@@ -885,11 +885,11 @@ test("Home Insight RE-P3: the near-miss spellings are not canonical, and the nei
 // Shared listing import SL-0 (Platform KA prompt 5266; _SPEC-SHARED-LISTING-IMPORT-261219.md §3, §7 SL-0): Rello writes a
 // shared listing in Property Engine (import, hand entry, owner removal, photo upload) through PE's /api/listings routes.
 // Reads stay on listings:read; this is the write side, its own slug so a read key is never widened to writes.
-test("SL-0: listings:write is canonical, validated by property-engine, granted to rello; listings:read is unchanged; the vocabulary grew by exactly 1", () => {
+test("SL-0: listings:write is canonical, validated by property-engine, granted to rello; listings:read is unchanged; the vocabulary grew by at least 1", () => {
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_79_0_SLUG_COUNT = 209;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_79_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.79.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_79_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.79.0");
   const def = defs.LISTINGS_WRITE;
   assert.ok(def, "LISTINGS_WRITE missing from PERMISSIONS");
   assert.equal(def.slug, "listings:write");
@@ -907,6 +907,30 @@ test("SL-0: listings:write is canonical, validated by property-engine, granted t
   assert.deepEqual([...defs.LISTINGS_READ.validatedBy], ["property-engine"]);
   assert.deepEqual([...defs.LISTINGS_READ.grantedTo], []);
   for (const near of ["listing:write", "listings:writes", "listings-write", "listings_write", "listings:write ", "listings:edit", "listing:read"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// The gift after closing, PR 1 (Platform KA prompt 6904): The Home Stretch and HomeReady send a person's steps to Rello and
+// read or save the company's gift there. One slug for both routes: who may SAVE is the acting user's role, checked in Rello.
+test("6904: gift:use is canonical, validated by rello, granted to the two apps; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_80_0_SLUG_COUNT = 210;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_80_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.80.0");
+  const def = defs.GIFT_USE;
+  assert.ok(def, "GIFT_USE missing from PERMISSIONS");
+  assert.equal(def.slug, "gift:use");
+  assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
+  for (const route of ["POST /api/v1/gift/standing", "GET /api/v1/gift/program", "PUT /api/v1/gift/program"]) {
+    assert.ok(def.description.includes(route), `names ${route}`);
+  }
+  assert.deepEqual([...def.validatedBy], ["rello"]);
+  assert.deepEqual([...def.grantedTo], ["home-stretch", "home-ready"]);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "gift:use").length, 1, "appears once");
+  assert.equal(isPermissionSlug("gift:use"), true);
+  assert.equal(SLUG_TO_KEY["gift:use" as never], "GIFT_USE");
+  for (const near of ["gifts:use", "gift:uses", "gift-use", "gift_use", "gift:use ", "gift:read", "gift:write"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

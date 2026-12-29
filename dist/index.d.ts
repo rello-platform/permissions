@@ -1523,6 +1523,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["property-engine"];
         readonly grantedTo: readonly ["rello"];
     };
+    readonly GIFT_USE: {
+        readonly slug: "gift:use";
+        readonly label: "Gift after closing";
+        readonly description: "The Home Stretch and HomeReady send a person's counted steps and ask where the gift stands (Rello POST /api/v1/gift/standing), and read or save their company's gift (Rello GET /api/v1/gift/program, PUT /api/v1/gift/program), for a lead of the company the key may act for. Saving also needs an acting user who is the company's owner or one of its loan officers.";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["home-stretch", "home-ready"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
