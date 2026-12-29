@@ -941,7 +941,7 @@ test("6855: financing-request:ask is canonical, granted to home-scout; homeowner
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_81_0_SLUG_COUNT = 211;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_81_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.81.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_81_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.81.0");
   const def = defs.FINANCING_REQUEST_ASK;
   assert.ok(def, "FINANCING_REQUEST_ASK missing from PERMISSIONS");
   assert.equal(def.slug, "financing-request:ask");
@@ -953,6 +953,28 @@ test("6855: financing-request:ask is canonical, granted to home-scout; homeowner
   assert.equal(SLUG_TO_KEY["financing-request:ask" as never], "FINANCING_REQUEST_ASK");
   assert.deepEqual([...defs.HOMEOWNER_FIGURES_READ.grantedTo], ["home-scout"]);
   for (const near of ["financing-requests:ask", "financing-request:asks", "financing_request:ask", "financing-request:ask ", "financing:ask", "financing-request:read"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// ARIVE (Platform KA 7015, for Rello #3600): PathfinderPro sends a borrower to the company's ARIVE through Rello, and asks how the
+// send stands. One slug for both: whoever may send a borrower may read what became of that send.
+test("7015: arive-sends:write is canonical, validated by rello, granted to pathfinder-pro; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_82_0_SLUG_COUNT = 212;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_82_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.82.0");
+  const def = defs.ARIVE_SENDS_WRITE;
+  assert.ok(def, "ARIVE_SENDS_WRITE missing from PERMISSIONS");
+  assert.equal(def.slug, "arive-sends:write");
+  assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
+  for (const route of ["POST /api/v1/arive/sends", "GET /api/v1/arive/sends"]) assert.ok(def.description.includes(route), `names ${route}`);
+  assert.deepEqual([...def.validatedBy], ["rello"]);
+  assert.deepEqual([...def.grantedTo], ["pathfinder-pro"]);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "arive-sends:write").length, 1, "appears once");
+  assert.equal(isPermissionSlug("arive-sends:write"), true);
+  assert.equal(SLUG_TO_KEY["arive-sends:write" as never], "ARIVE_SENDS_WRITE");
+  for (const near of ["arive-send:write", "arive-sends:writes", "arive_sends:write", "arive-sends-write", "arive-sends:write ", "arive-sends:read", "arive:write", "arrive-sends:write"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

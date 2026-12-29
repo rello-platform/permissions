@@ -1537,6 +1537,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly ["home-scout"];
     };
+    readonly ARIVE_SENDS_WRITE: {
+        readonly slug: "arive-sends:write";
+        readonly label: "Send borrowers to ARIVE";
+        readonly description: "PathfinderPro sends one borrower to the company's ARIVE through the company's own Zapier connection (Rello POST /api/v1/arive/sends) and asks how that send stands (GET /api/v1/arive/sends), for the company the key may act for.";
+        readonly validatedBy: readonly ["rello"];
+        readonly grantedTo: readonly ["pathfinder-pro"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;

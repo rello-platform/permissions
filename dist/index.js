@@ -2183,6 +2183,15 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: ["home-scout"],
     },
+    // ARIVE (Platform KA 7015, for Rello #3600). One slug for sending a borrower and for asking how the send stands. The company is
+    // the key's own or the one its gate binds, never the body's.
+    ARIVE_SENDS_WRITE: {
+        slug: "arive-sends:write",
+        label: "Send borrowers to ARIVE",
+        description: "PathfinderPro sends one borrower to the company's ARIVE through the company's own Zapier connection (Rello POST /api/v1/arive/sends) and asks how that send stands (GET /api/v1/arive/sends), for the company the key may act for.",
+        validatedBy: ["rello"],
+        grantedTo: ["pathfinder-pro"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time
