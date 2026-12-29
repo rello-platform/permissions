@@ -1530,6 +1530,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["rello"];
         readonly grantedTo: readonly ["home-stretch", "home-ready"];
     };
+    readonly FINANCING_REQUEST_ASK: {
+        readonly slug: "financing-request:ask";
+        readonly label: "Ask who takes a financing request, and send one";
+        readonly description: "Home Scout asks Rello who takes a client's financing request from a page (GET /api/v1/financing-requests/offer) and sends the request the client made there (POST /api/v1/financing-requests), in the key's own tenant.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;
