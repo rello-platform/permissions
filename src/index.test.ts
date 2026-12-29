@@ -917,7 +917,7 @@ test("6904: gift:use is canonical, validated by rello, granted to the two apps; 
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_80_0_SLUG_COUNT = 210;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_80_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.80.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_80_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.80.0");
   const def = defs.GIFT_USE;
   assert.ok(def, "GIFT_USE missing from PERMISSIONS");
   assert.equal(def.slug, "gift:use");
@@ -931,6 +931,28 @@ test("6904: gift:use is canonical, validated by rello, granted to the two apps; 
   assert.equal(isPermissionSlug("gift:use"), true);
   assert.equal(SLUG_TO_KEY["gift:use" as never], "GIFT_USE");
   for (const near of ["gifts:use", "gift:uses", "gift-use", "gift_use", "gift:use ", "gift:read", "gift:write"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// Financing requests (Platform KA 6855; design 6626, part 3): Home Scout asks who takes a request, and sends one. Its own slug, so
+// a key that reads home figures isn't thereby one that may send a client's details on.
+test("6855: financing-request:ask is canonical, granted to home-scout; homeowner:figures-read is unchanged; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_81_0_SLUG_COUNT = 211;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_81_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.81.0");
+  const def = defs.FINANCING_REQUEST_ASK;
+  assert.ok(def, "FINANCING_REQUEST_ASK missing from PERMISSIONS");
+  assert.equal(def.slug, "financing-request:ask");
+  assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
+  for (const route of ["GET /api/v1/financing-requests/offer", "POST /api/v1/financing-requests)"]) assert.ok(def.description.includes(route), `names ${route}`);
+  assert.deepEqual([...def.validatedBy], []);
+  assert.deepEqual([...def.grantedTo], ["home-scout"]);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "financing-request:ask").length, 1, "appears once");
+  assert.equal(SLUG_TO_KEY["financing-request:ask" as never], "FINANCING_REQUEST_ASK");
+  assert.deepEqual([...defs.HOMEOWNER_FIGURES_READ.grantedTo], ["home-scout"]);
+  for (const near of ["financing-requests:ask", "financing-request:asks", "financing_request:ask", "financing-request:ask ", "financing:ask", "financing-request:read"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

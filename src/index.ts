@@ -2284,6 +2284,16 @@ export const PERMISSIONS = {
     validatedBy: ["rello"],
     grantedTo: ["home-stretch", "home-ready"],
   },
+  // Financing requests (Platform KA 6855; design 6626, part 3). One slug for asking who takes a request and for sending one: an app
+  // that may offer is the app whose page has the button. Whether a client asked is no home figure, so it isn't on
+  // homeowner:figures-read. validatedBy []: generated from receiver code, and no merged receiver gates on it yet.
+  FINANCING_REQUEST_ASK: {
+    slug: "financing-request:ask",
+    label: "Ask who takes a financing request, and send one",
+    description: "Home Scout asks Rello who takes a client's financing request from a page (GET /api/v1/financing-requests/offer) and sends the request the client made there (POST /api/v1/financing-requests), in the key's own tenant.",
+    validatedBy: [],
+    grantedTo: ["home-scout"],
+  },
 } as const satisfies Readonly<Record<string, PermissionDefinition>>;
 
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
