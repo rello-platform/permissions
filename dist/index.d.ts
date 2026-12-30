@@ -1544,6 +1544,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly ["rello"];
         readonly grantedTo: readonly ["pathfinder-pro"];
     };
+    readonly HOMEOWNER_HOME_ENTRIES: {
+        readonly slug: "homeowner:home-entries";
+        readonly label: "Keep what a homeowner says about their home";
+        readonly description: "Home Scout sends what a homeowner told us about their own home (a corrected fact, or their own estimate) and reads it back for that homeowner's own page, through Rello POST /api/homeowner/home-entries and GET /api/homeowner/home-entries, for a lead in the key's own tenant.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly ["home-scout"];
+    };
 };
 /** Compile-time-checked permission key (e.g., `"NEWSLETTERS_SEND"`). */
 export type PermissionKey = keyof typeof PERMISSIONS;

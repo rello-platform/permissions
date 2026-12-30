@@ -963,7 +963,7 @@ test("7015: arive-sends:write is canonical, validated by rello, granted to pathf
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_82_0_SLUG_COUNT = 212;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_82_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.82.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_82_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.82.0");
   const def = defs.ARIVE_SENDS_WRITE;
   assert.ok(def, "ARIVE_SENDS_WRITE missing from PERMISSIONS");
   assert.equal(def.slug, "arive-sends:write");
@@ -975,6 +975,27 @@ test("7015: arive-sends:write is canonical, validated by rello, granted to pathf
   assert.equal(isPermissionSlug("arive-sends:write"), true);
   assert.equal(SLUG_TO_KEY["arive-sends:write" as never], "ARIVE_SENDS_WRITE");
   for (const near of ["arive-send:write", "arive-sends:writes", "arive_sends:write", "arive-sends-write", "arive-sends:write ", "arive-sends:read", "arive:write", "arrive-sends:write"]) {
+    assert.equal(isPermissionSlug(near), false, near);
+  }
+});
+
+// Home Insight 2454 (design 2380; Platform KA ruling P2): what a homeowner tells us about their home, sent and read back by Home Scout.
+test("2454: homeowner:home-entries is canonical, granted to home-scout; the vocabulary grew by exactly 1", () => {
+  type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
+  const defs = PERMISSIONS as Record<string, Def>;
+  const V0_83_0_SLUG_COUNT = 213;
+  assert.equal(ALL_PERMISSION_SLUGS.length, V0_83_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.83.0");
+  const def = defs.HOMEOWNER_HOME_ENTRIES;
+  assert.ok(def, "HOMEOWNER_HOME_ENTRIES missing from PERMISSIONS");
+  assert.equal(def.slug, "homeowner:home-entries");
+  assert.ok(def.label.length > 0 && def.label.length < 60, "a short label");
+  for (const route of ["POST /api/homeowner/home-entries", "GET /api/homeowner/home-entries"]) assert.ok(def.description.includes(route), `names ${route}`);
+  assert.deepEqual([...def.validatedBy], []);
+  assert.deepEqual([...def.grantedTo], ["home-scout"]);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "homeowner:home-entries").length, 1, "appears once");
+  assert.equal(isPermissionSlug("homeowner:home-entries"), true);
+  assert.equal(SLUG_TO_KEY["homeowner:home-entries" as never], "HOMEOWNER_HOME_ENTRIES");
+  for (const near of ["homeowner:home-entry", "homeowner:home_entries", "homeowner:home-entries ", "homeowner:home-entries-write", "homeowner:homeentries", "homeowners:home-entries"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
 });

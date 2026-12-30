@@ -2192,6 +2192,16 @@ export const PERMISSIONS = {
         validatedBy: ["rello"],
         grantedTo: ["pathfinder-pro"],
     },
+    // Home Insight 2454 (Platform KA ruling P2 on 2380). Home Scout's existing platform key (the home-scout → rello pair) is the one
+    // caller. One slug for sending and for reading back: both are the homeowner's own page. The receiver isn't on Rello main yet, so
+    // validatedBy stays empty (generated, as HI-03).
+    HOMEOWNER_HOME_ENTRIES: {
+        slug: "homeowner:home-entries",
+        label: "Keep what a homeowner says about their home",
+        description: "Home Scout sends what a homeowner told us about their own home (a corrected fact, or their own estimate) and reads it back for that homeowner's own page, through Rello POST /api/homeowner/home-entries and GET /api/homeowner/home-entries, for a lead in the key's own tenant.",
+        validatedBy: [],
+        grantedTo: ["home-scout"],
+    },
 };
 /**
  * Frozen list of every canonical permission slug — the universe a write-time
