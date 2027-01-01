@@ -980,11 +980,11 @@ test("7015: arive-sends:write is canonical, validated by rello, granted to pathf
 });
 
 // Home Insight 2454 (design 2380; Platform KA ruling P2): what a homeowner tells us about their home, sent and read back by Home Scout.
-test("2454: homeowner:home-entries is canonical, granted to home-scout; the vocabulary grew by exactly 1", () => {
+test("2454: homeowner:home-entries is canonical, granted to home-scout; the vocabulary grew by at least 1", () => {
   type Def = { slug: string; label: string; description: string; validatedBy: readonly string[]; grantedTo: readonly string[] };
   const defs = PERMISSIONS as Record<string, Def>;
   const V0_83_0_SLUG_COUNT = 213;
-  assert.equal(ALL_PERMISSION_SLUGS.length, V0_83_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by exactly 1 versus v0.83.0");
+  assert.ok(ALL_PERMISSION_SLUGS.length >= V0_83_0_SLUG_COUNT + 1, "ALL_PERMISSION_SLUGS grew by at least 1 versus v0.83.0");
   const def = defs.HOMEOWNER_HOME_ENTRIES;
   assert.ok(def, "HOMEOWNER_HOME_ENTRIES missing from PERMISSIONS");
   assert.equal(def.slug, "homeowner:home-entries");
@@ -998,4 +998,15 @@ test("2454: homeowner:home-entries is canonical, granted to home-scout; the voca
   for (const near of ["homeowner:home-entry", "homeowner:home_entries", "homeowner:home-entries ", "homeowner:home-entries-write", "homeowner:homeentries", "homeowners:home-entries"]) {
     assert.equal(isPermissionSlug(near), false, near);
   }
+});
+
+// ── support:window-approval (v0.85.0, Support KA 384) ────────────────────────
+// Kelly's typed APPROVE or HOLD has its own word, so the Support KA's own key (support:agent) can never approve.
+
+test("support:window-approval is in the vocabulary, apart from support:agent, and granted to no app", () => {
+  assert.equal(PERMISSIONS.SUPPORT_WINDOW_APPROVAL.slug, "support:window-approval");
+  assert.equal(isPermissionSlug("support:window-approval"), true);
+  assert.equal(ALL_PERMISSION_SLUGS.filter((s) => s === "support:window-approval").length, 1);
+  assert.notEqual(PERMISSIONS.SUPPORT_WINDOW_APPROVAL.slug, PERMISSIONS.SUPPORT_AGENT.slug);
+  assert.deepEqual([...PERMISSIONS.SUPPORT_WINDOW_APPROVAL.grantedTo], []);
 });

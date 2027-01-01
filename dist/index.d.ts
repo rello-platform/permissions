@@ -886,6 +886,13 @@ export declare const PERMISSIONS: {
         readonly validatedBy: readonly [];
         readonly grantedTo: readonly [];
     };
+    readonly SUPPORT_WINDOW_APPROVAL: {
+        readonly slug: "support:window-approval";
+        readonly label: "Approve in the Support window";
+        readonly description: "Rello permission — the approval hook in the Support KA's window: reads the answers and fix proposals waiting for Kelly, with their words, and sends the APPROVE or HOLD Kelly typed there, via /api/support/window-approvals. Its key holds this permission alone; support:agent never covers it, and it covers no /api/support/agent/* route. Platform-scoped key (tenantId null), appSource rello → targetApp rello.";
+        readonly validatedBy: readonly [];
+        readonly grantedTo: readonly [];
+    };
     readonly ANALYTICS_READ: {
         readonly slug: "analytics:read";
         readonly label: "Read analytics (admin role)";
