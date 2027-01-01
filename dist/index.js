@@ -1088,6 +1088,13 @@ export const PERMISSIONS = {
         validatedBy: [],
         grantedTo: [],
     },
+    SUPPORT_WINDOW_APPROVAL: {
+        slug: "support:window-approval",
+        label: "Approve in the Support window",
+        description: "Rello permission — the approval hook in the Support KA's window: reads the answers and fix proposals waiting for Kelly, with their words, and sends the APPROVE or HOLD Kelly typed there, via /api/support/window-approvals. Its key holds this permission alone; support:agent never covers it, and it covers no /api/support/agent/* route. Platform-scoped key (tenantId null), appSource rello → targetApp rello.",
+        validatedBy: [],
+        grantedTo: [],
+    },
     ANALYTICS_READ: {
         slug: "analytics:read",
         label: "Read analytics (admin role)",
